@@ -468,3 +468,60 @@ grant execute on function public.public_iv_lab_dashboard_data() to anon, authent
 
 -- Perpanjang batas waktu query untuk fungsi dashboard (5 menit)
 alter function public.public_iv_lab_dashboard_data() set statement_timeout = '300000';
+
+-- ---------- Feedback / masukan pengguna publik ----------
+-- Formulir di beranda publik mengirim data ke tabel ini. Hanya admin
+-- terdaftar yang dapat membaca dan menghapus masukan.
+create table if not exists public.iv_lab_feedback (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  audience text not null,
+  origin text not null,
+  message text not null,
+  created_at timestamptz not null default now(),
+  constraint iv_lab_feedback_name_len check (char_length(btrim(name)) between 1 and 120),
+  constraint iv_lab_feedback_origin_len check (char_length(btrim(origin)) between 1 and 180),
+  constraint iv_lab_feedback_message_len check (char_length(btrim(message)) between 1 and 500),
+  constraint iv_lab_feedback_audience check (audience in ('masyarakat_umum', 'instansi_pemerintah', 'lainnya'))
+);
+
+create index if not exists iv_lab_feedback_created_at_idx
+  on public.iv_lab_feedback (created_at desc);
+create index if not exists iv_lab_feedback_audience_idx
+  on public.iv_lab_feedback (audience);
+
+alter table public.iv_lab_feedback enable row level security;
+
+revoke all on public.iv_lab_feedback from anon, authenticated;
+grant insert on public.iv_lab_feedback to anon, authenticated;
+grant select, delete on public.iv_lab_feedback to authenticated;
+
+drop policy if exists "Anyone can submit feedback" on public.iv_lab_feedback;
+create policy "Anyone can submit feedback"
+  on public.iv_lab_feedback for insert to anon, authenticated
+  with check (
+    char_length(btrim(name)) between 1 and 120
+    and char_length(btrim(origin)) between 1 and 180
+    and char_length(btrim(message)) between 1 and 500
+    and audience in ('masyarakat_umum', 'instansi_pemerintah', 'lainnya')
+  );
+
+drop policy if exists "Admins can read feedback" on public.iv_lab_feedback;
+create policy "Admins can read feedback"
+  on public.iv_lab_feedback for select to authenticated
+  using (
+    exists (
+      select 1 from public.iv_lab_admins
+      where iv_lab_admins.user_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "Admins can delete feedback" on public.iv_lab_feedback;
+create policy "Admins can delete feedback"
+  on public.iv_lab_feedback for delete to authenticated
+  using (
+    exists (
+      select 1 from public.iv_lab_admins
+      where iv_lab_admins.user_id = (select auth.uid())
+    )
+  );

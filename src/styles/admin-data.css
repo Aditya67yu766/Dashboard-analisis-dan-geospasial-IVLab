@@ -1,0 +1,717 @@
+/* ============================================================
+   Pengelolaan data admin — modern, ringkas, elegan
+   Semua aturan di-scope .admin-content.ad-page.
+   ============================================================ */
+
+.admin-content.ad-page {
+  padding-bottom: 72px;
+}
+
+/* ---------- Kepala halaman ---------- */
+.ad-page .ad-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.ad-page .ad-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--card));
+  color: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.ad-page .ad-intro h1 {
+  margin: 12px 0 6px;
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.08;
+}
+
+.ad-page .ad-intro p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.ad-page .ad-intro-actions {
+  flex: 0 0 auto;
+  padding-bottom: 2px;
+}
+
+/* ---------- Tombol ---------- */
+.ad-page .ad-btn {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  transition: transform .22s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+.ad-page .ad-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ad-page .ad-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+  background: var(--soft);
+  box-shadow: 0 8px 20px rgba(20, 30, 20, .07);
+  transform: translateY(-1px);
+}
+
+.ad-page .ad-btn.ad-danger {
+  border-color: color-mix(in srgb, var(--danger) 24%, var(--line));
+  background: color-mix(in srgb, var(--danger) 6%, var(--card));
+  color: var(--danger);
+}
+
+.ad-page .ad-btn.ad-danger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--line));
+  background: color-mix(in srgb, var(--danger) 11%, var(--card));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.ad-page .ad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Kartu ---------- */
+.ad-page > .ad-card,
+.ad-page .ad-workspace > .ad-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(20, 30, 20, .03);
+}
+
+.ad-page > .ad-card {
+  margin-top: 16px;
+}
+
+.ad-page .ad-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.ad-page .ad-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ad-page .ad-card-title {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ad-page .ad-card-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--card));
+  color: var(--accent);
+}
+
+.ad-page .ad-card-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ad-page .ad-card-head h2 {
+  margin: 1px 0 3px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.ad-page .ad-card-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.ad-page .ad-table-head {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* ---------- Area unggah ---------- */
+.ad-page .upload-zone {
+  position: relative;
+  display: flex;
+  min-height: 160px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 18px;
+  padding: 22px 18px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--soft));
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .24s ease, background .24s ease, transform .24s ease;
+}
+
+.ad-page .upload-zone:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  transform: translateY(-1px);
+}
+
+.ad-page .upload-zone.is-busy {
+  pointer-events: none;
+  opacity: .72;
+}
+
+.ad-page .upload-zone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.ad-page .ad-drop-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 5px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: 0 6px 16px rgba(20, 30, 20, .06);
+}
+
+.ad-page .ad-drop-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ad-page .upload-zone strong {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ad-page .upload-zone small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+/* ---------- Detail format & hint ---------- */
+.ad-page .ad-format {
+  margin-top: 14px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+.ad-page .ad-format summary {
+  width: fit-content;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ad-page .ad-format p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.ad-page .ad-format code,
+.ad-page .ad-hint code {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--card);
+  font-size: 10.5px;
+}
+
+.ad-page .ad-hint {
+  margin: 12px 2px 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+/* ---------- Formulir sampel ---------- */
+.ad-page .ad-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  margin-top: 18px;
+}
+
+.ad-page .ad-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.ad-page .ad-form input,
+.ad-page .ad-form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.ad-page .ad-form input::placeholder {
+  color: color-mix(in srgb, var(--muted) 68%, transparent);
+}
+
+.ad-page .ad-form input:focus,
+.ad-page .ad-form select:focus {
+  border-color: var(--accent);
+  background: var(--card);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.ad-page .ad-form .optional-fields {
+  grid-column: 1 / -1;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ad-page .ad-form .optional-fields summary {
+  width: fit-content;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ad-page .ad-form .optional-fields > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  padding: 12px 0 4px;
+}
+
+.ad-page .button.ad-submit {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  margin-top: 2px;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, #000);
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  transition: background .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+
+.ad-page .button.ad-submit:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, #000);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 24%, transparent);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="dark"] .ad-page .button.ad-submit {
+  border-color: rgba(255, 255, 255, .16);
+  background: #31462f;
+  color: #f2f7ee;
+}
+
+:root[data-theme="dark"] .ad-page .button.ad-submit:hover:not(:disabled) {
+  background: #3a5337;
+}
+
+/* ---------- Toolbar pencarian ---------- */
+.ad-page .ad-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.ad-page .ad-search {
+  display: flex;
+  min-height: 40px;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 9px;
+  max-width: 380px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--muted);
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.ad-page .ad-search:focus-within {
+  border-color: var(--accent);
+  background: var(--card);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.ad-page .ad-search svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ad-page .ad-search input {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  outline: none;
+}
+
+.ad-page .ad-count {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+/* ---------- Tabel ---------- */
+.ad-page .table-wrap {
+  width: 100%;
+  max-height: 520px;
+  margin-top: 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.ad-page .table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ad-page .table-wrap th,
+.ad-page .table-wrap td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ad-page .table-wrap th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ad-page .table-wrap td {
+  color: var(--ink);
+}
+
+.ad-page .table-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ad-page .table-wrap tbody tr:hover td {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+
+.ad-page .table-wrap td.n,
+.ad-page .table-wrap th.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ad-page .table-wrap td small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.ad-page .table-wrap .cell-wrap {
+  min-width: 150px;
+  white-space: normal;
+}
+
+.ad-page .table-wrap .cell-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* ---------- Badge status ---------- */
+.ad-page .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ad-page .status-badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ad-page .status-badge.success {
+  border-color: color-mix(in srgb, var(--success) 22%, transparent);
+  background: color-mix(in srgb, var(--success) 12%, var(--card));
+  color: var(--success);
+}
+
+.ad-page .status-badge.warning {
+  border-color: color-mix(in srgb, var(--warning) 26%, transparent);
+  background: color-mix(in srgb, var(--warning) 14%, var(--card));
+  color: var(--warning);
+}
+
+.ad-page .status-badge.danger {
+  border-color: color-mix(in srgb, var(--danger) 22%, transparent);
+  background: color-mix(in srgb, var(--danger) 11%, var(--card));
+  color: var(--danger);
+}
+
+.ad-page .status-badge.neutral {
+  border-color: var(--line);
+  background: var(--soft);
+  color: var(--muted);
+}
+
+/* ---------- Tombol hapus ---------- */
+.ad-page .delete-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--danger);
+  font-size: 10.5px;
+  font-weight: 600;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.ad-page .delete-button:hover {
+  border-color: color-mix(in srgb, var(--danger) 20%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, var(--card));
+}
+
+/* ---------- Catatan bawah & keadaan kosong ---------- */
+.ad-page .ad-foot {
+  margin: 12px 2px 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.ad-page .empty-state {
+  display: flex;
+  min-height: 122px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--soft) 55%, var(--card));
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1040px) {
+  .ad-page .ad-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .ad-page .ad-intro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .ad-page .ad-intro-actions {
+    width: 100%;
+    padding-bottom: 0;
+  }
+
+  .ad-page .ad-intro-actions .ad-btn {
+    width: 100%;
+  }
+
+  .ad-page .ad-table-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ad-page .ad-actions .ad-btn {
+    flex: 1 1 auto;
+  }
+
+  .ad-page .ad-form {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-page .ad-form .optional-fields > div {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-page .ad-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .ad-page .ad-search {
+    max-width: none;
+  }
+
+  .ad-page .ad-count {
+    padding-left: 2px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ad-page {
+    padding-bottom: 56px;
+  }
+
+  .ad-page > .ad-card,
+  .ad-page .ad-workspace > .ad-card {
+    padding: 17px;
+    border-radius: 16px;
+  }
+
+  .ad-page .ad-intro h1 {
+    font-size: clamp(25px, 8vw, 31px);
+  }
+
+  .ad-page .upload-zone {
+    min-height: 144px;
+    padding: 18px 14px;
+  }
+
+  .ad-page .table-wrap {
+    margin-left: -2px;
+    margin-right: -2px;
+  }
+
+  .ad-page .table-wrap th,
+  .ad-page .table-wrap td {
+    padding: 10px 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-page .ad-btn,
+  .ad-page .upload-zone,
+  .ad-page .button.ad-submit,
+  .ad-page .delete-button {
+    transition: none;
+  }
+
+  .ad-page .ad-btn:hover:not(:disabled),
+  .ad-page .upload-zone:hover,
+  .ad-page .button.ad-submit:hover:not(:disabled) {
+    transform: none;
+  }
+}

@@ -1,0 +1,668 @@
+/* ============================================================
+   Beranda admin — hero ringkas, kartu berwarna, aksi cepat
+   Semua aturan di-scope .admin-home.
+   ============================================================ */
+
+.admin-home {
+  --ah-radius: 18px;
+}
+
+/* ---------- Hero ---------- */
+.admin-home .ah-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: clamp(24px, 4vw, 48px);
+  padding: clamp(26px, 3.4vw, 38px);
+  border-radius: 22px;
+  background-color: #16241a;
+  background-image:
+    radial-gradient(680px 420px at 88% -30%, rgba(140, 200, 120, .28), transparent 62%),
+    radial-gradient(520px 360px at -10% 120%, rgba(77, 140, 108, .26), transparent 60%),
+    linear-gradient(155deg, #16241a 0%, #1c2f21 55%, #131f17 100%);
+  color: #f2f7ee;
+  box-shadow: 0 24px 60px rgba(15, 25, 17, .22), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+.admin-home .ah-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse at 78% 18%, #000 8%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 78% 18%, #000 8%, transparent 72%);
+}
+
+.admin-home .ah-hero-main {
+  min-width: 0;
+}
+
+.admin-home .ah-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  color: #c9d8c3;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.admin-home .ah-eyebrow svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-home .ah-hero h1 {
+  margin: 16px 0 10px;
+  color: #f7fbf3;
+  font-size: clamp(30px, 3.8vw, 42px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.admin-home .ah-hero-main > p {
+  max-width: 540px;
+  margin: 0;
+  color: #b7c7b2;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.admin-home .ah-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.admin-home .ah-primary,
+.admin-home .ah-ghost {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: transform .25s ease, box-shadow .25s ease, background .25s ease, border-color .25s ease;
+}
+
+.admin-home .ah-primary {
+  border: 1px solid rgba(255, 255, 255, .6);
+  background: linear-gradient(180deg, #f7fbf2, #e5f0dc);
+  color: #16241a;
+  box-shadow: 0 10px 24px rgba(4, 10, 5, .3), inset 0 1px 0 #fff;
+}
+
+.admin-home .ah-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff, #eef7e6);
+  box-shadow: 0 16px 34px rgba(4, 10, 5, .38), inset 0 1px 0 #fff;
+  transform: translateY(-2px);
+}
+
+.admin-home .ah-primary svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .25s ease;
+}
+
+.admin-home .ah-primary:hover svg {
+  transform: translateX(3px);
+}
+
+.admin-home .ah-ghost {
+  border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(255, 255, 255, .06);
+  color: #eef4ea;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+
+.admin-home .ah-ghost:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, .32);
+  background: rgba(255, 255, 255, .12);
+  transform: translateY(-2px);
+}
+
+/* ---------- Kartu status di hero ---------- */
+.admin-home .ah-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 17px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 15px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .05));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  backdrop-filter: blur(16px);
+}
+
+.admin-home .ah-status-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .1);
+  color: #b9e0a8;
+}
+
+.admin-home .ah-status[data-state="offline"] .ah-status-icon {
+  color: #f0c793;
+}
+
+.admin-home .ah-status-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-home .ah-status-copy {
+  min-width: 0;
+}
+
+.admin-home .ah-status-label {
+  display: block;
+  color: #9fb09a;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.admin-home .ah-status strong {
+  display: block;
+  margin-top: 3px;
+  color: #f1f7ec;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+.admin-home .ah-status-note {
+  display: block;
+  margin-top: 3px;
+  color: #a6b6a1;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.admin-home .admin-notice {
+  margin-top: 14px;
+}
+
+/* ---------- Judul bagian ---------- */
+.admin-home .ah-section {
+  padding-top: 32px;
+}
+
+.admin-home .ah-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.admin-home .ah-kicker {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.admin-home .ah-section-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.03em;
+}
+
+.admin-home .ah-section-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.admin-home .ah-chip {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Kartu statistik ---------- */
+.admin-home .ah-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-home .ah-stat {
+  display: flex;
+  min-height: 138px;
+  flex-direction: column;
+  padding: 17px 18px 15px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(20, 30, 20, .03);
+  transition: transform .3s cubic-bezier(.22, .68, .3, 1), box-shadow .3s ease, border-color .3s ease;
+}
+
+.admin-home .ah-stat:hover {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+  box-shadow: 0 14px 32px rgba(20, 30, 20, .08);
+  transform: translateY(-3px);
+}
+
+.admin-home .ah-stat-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--accent);
+}
+
+.admin-home .ah-stat-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-home .ah-stat-label {
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.admin-home .ah-stat strong {
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: clamp(27px, 2.9vw, 33px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-home .ah-stat-note {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+/* ---------- Kartu tindakan cepat ---------- */
+.admin-home .ah-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-home .ah-action {
+  --tone: #3f6b45;
+  --tint: #eef4e9;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 19px 20px;
+  border: 1px solid color-mix(in srgb, var(--tone) 16%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(150deg, var(--tint) 0%, color-mix(in srgb, var(--tint) 55%, var(--card)) 100%);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 1px 2px rgba(20, 30, 20, .03);
+  transition: transform .3s cubic-bezier(.22, .68, .3, 1), box-shadow .3s ease, border-color .3s ease;
+}
+
+.admin-home .ah-action:hover {
+  border-color: color-mix(in srgb, var(--tone) 34%, transparent);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--tone) 14%, transparent);
+  transform: translateY(-3px);
+}
+
+.admin-home .ah-action[data-tone="blue"] {
+  --tone: #3b5a86;
+  --tint: #eef2fa;
+}
+
+.admin-home .ah-action[data-tone="teal"] {
+  --tone: #2c6f61;
+  --tint: #eaf4f2;
+}
+
+.admin-home .ah-action[data-tone="amber"] {
+  --tone: #8a6a24;
+  --tint: #fbf2df;
+}
+
+.admin-home .ah-action-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--tone) 20%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 11%, #fff);
+  color: var(--tone);
+  transition: transform .3s cubic-bezier(.22, .68, .3, 1), background .3s ease;
+}
+
+.admin-home .ah-action-icon svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-home .ah-action:hover .ah-action-icon {
+  background: color-mix(in srgb, var(--tone) 17%, #fff);
+  transform: translateY(-2px) rotate(-3deg);
+}
+
+.admin-home .ah-action-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.admin-home .ah-action-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-home .ah-action-title strong {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.admin-home .ah-action-badge {
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 10%, #fff);
+  color: var(--tone);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+.admin-home .ah-action-desc {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-home .ah-action-arrow {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent);
+  border-radius: 999px;
+  color: var(--tone);
+  opacity: .8;
+  transition: transform .25s ease, background .25s ease, opacity .25s ease;
+}
+
+.admin-home .ah-action-arrow svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-home .ah-action:hover .ah-action-arrow {
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+/* ---------- Catatan keamanan ---------- */
+.admin-home .ah-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 26px 0 4px;
+  padding: 15px 18px;
+  border: 1px solid color-mix(in srgb, var(--warning) 28%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--warning) 8%, var(--card));
+}
+
+.admin-home .ah-note-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  color: var(--warning);
+}
+
+.admin-home .ah-note-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-home .ah-note p {
+  margin: 0;
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-home .ah-note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Tema gelap ---------- */
+:root[data-theme="dark"] .admin-home .ah-action[data-tone="green"] {
+  --tone: #a9d3a3;
+  --tint: #232b21;
+}
+
+:root[data-theme="dark"] .admin-home .ah-action[data-tone="blue"] {
+  --tone: #9db9e4;
+  --tint: #222834;
+}
+
+:root[data-theme="dark"] .admin-home .ah-action[data-tone="teal"] {
+  --tone: #8fd3c4;
+  --tint: #1f2b27;
+}
+
+:root[data-theme="dark"] .admin-home .ah-action[data-tone="amber"] {
+  --tone: #e2c98d;
+  --tint: #2a271f;
+}
+
+:root[data-theme="dark"] .admin-home .ah-action-icon,
+:root[data-theme="dark"] .admin-home .ah-action-badge {
+  background: color-mix(in srgb, var(--tone) 13%, #1b211a);
+}
+
+:root[data-theme="dark"] .admin-home .ah-action:hover .ah-action-icon {
+  background: color-mix(in srgb, var(--tone) 19%, #1b211a);
+}
+
+:root[data-theme="dark"] .admin-home .ah-action:hover {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .32);
+}
+
+:root[data-theme="dark"] .admin-home .ah-note {
+  background: color-mix(in srgb, var(--warning) 10%, var(--card));
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 980px) {
+  .admin-home .ah-hero {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .admin-home .ah-status {
+    width: 100%;
+  }
+
+  .admin-home .ah-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-home .ah-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-home .ah-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .admin-home .ah-chip {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-home .ah-hero {
+    padding: 22px;
+    border-radius: 18px;
+  }
+
+  .admin-home .ah-hero h1 {
+    font-size: clamp(27px, 8.4vw, 34px);
+  }
+
+  .admin-home .ah-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-home .ah-primary,
+  .admin-home .ah-ghost {
+    width: 100%;
+  }
+
+  .admin-home .ah-stats {
+    gap: 10px;
+  }
+
+  .admin-home .ah-stat {
+    min-height: 128px;
+    padding: 15px;
+  }
+
+  .admin-home .ah-stat strong {
+    font-size: 25px;
+  }
+
+  .admin-home .ah-stat-label {
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+
+  .admin-home .ah-action {
+    padding: 16px;
+  }
+
+  .admin-home .ah-action-arrow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-home .ah-stat,
+  .admin-home .ah-action,
+  .admin-home .ah-action-icon,
+  .admin-home .ah-action-arrow,
+  .admin-home .ah-primary,
+  .admin-home .ah-primary svg,
+  .admin-home .ah-ghost {
+    transition: none;
+  }
+
+  .admin-home .ah-stat:hover,
+  .admin-home .ah-action:hover,
+  .admin-home .ah-primary:hover,
+  .admin-home .ah-ghost:hover {
+    transform: none;
+  }
+}

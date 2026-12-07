@@ -42,8 +42,9 @@ Rute lengkapnya:
 - `/peta-wilayah` — dashboard peta
 - `/admin` — login admin (atau beranda admin bila sesi masih aktif)
 - `/admin/panel` — panel impor, input manual, dan kelola data
+- `/admin/feedback` — data masukan dan saran dari pengguna
 
-Tautan publik tidak menampilkan tombol **Login admin** maupun tombol admin lainnya. Tautan admin `/admin` langsung membuka form login; setelah berhasil login, admin diarahkan ke **beranda admin**, lalu dari situ membuka menu **Pengelolaan data** (`/admin/panel`).
+Tautan publik tidak menampilkan tombol **Login admin** maupun tombol admin lainnya. Tautan admin `/admin` langsung membuka form login; setelah berhasil login, admin diarahkan ke **beranda admin**, lalu dari situ membuka menu **Pengelolaan data** (`/admin/panel`) atau **Data feedback** (`/admin/feedback`).
 
 File [`vercel.json`](./vercel.json) meneruskan rute-rute tersebut ke `index.html`, jadi membuka atau me-refresh URL `/admin` langsung tetap berhasil di Vercel (Vite dev server melakukan hal yang sama saat lokal). Jika ingin memakai dua domain, misalnya `nama.vercel.app` dan `admin.nama.vercel.app`, arahkan keduanya ke deployment yang sama lalu bedakan berdasarkan hostname di `src/lib/routing.ts`.
 
@@ -58,6 +59,14 @@ Login admin menggunakan email dan kata sandi Supabase. Sesi tidak disimpan ke pe
 Jika sebelumnya sudah menjalankan versi skema yang mewajibkan MFA, jalankan ulang versi terbaru `supabase/schema.sql` di Supabase SQL Editor agar kebijakan database kembali sesuai login kata sandi biasa.
 
 Gunakan tombol **Keluar** setelah selesai bekerja. Sesi lokal juga berakhir saat halaman dimuat ulang atau tab ditutup.
+
+## Feedback pengguna
+
+Menu **Feedback** di top bar beranda publik membuka formulir berisi nama, asal pengguna (masyarakat umum, instansi pemerintah, lainnya), asal daerah/instansi, serta masukan dan saran maksimal 500 karakter. Pengunjung tidak perlu login untuk mengirim masukan.
+
+Masukan disimpan di tabel `public.iv_lab_feedback`. Pengunjung hanya memiliki izin `insert`; admin yang terdaftar di `iv_lab_admins` dapat membaca dan menghapusnya melalui menu **Data feedback** di beranda admin (`/admin/feedback`), lengkap dengan statistik per asal pengguna, pencarian, dan filter.
+
+Jika database Supabase sudah dibuat sebelumnya, jalankan ulang [`supabase/schema.sql`](./supabase/schema.sql) di SQL Editor agar tabel dan kebijakan RLS feedback ditambahkan.
 
 ## Format impor CSV / Excel
 
@@ -112,16 +121,20 @@ Dashboard publik selalu tersedia di tautan pertama tanpa tombol admin. Area admi
 src/
   App.tsx                 tema, autentikasi, dan aksi admin
   api/supabase.ts         klien Supabase
+  api/feedback.ts         kirim, baca, dan hapus masukan pengguna
   api/dashboardData.ts    cache hasil agregasi dashboard bersama
   data/peta.json          geometri dan batas wilayah
   lib/
     routing.ts            pemetaan URL publik (/), admin (/admin), dan halaman admin
+    feedback.ts           opsi asal pengguna dan batas panjang masukan
     constants.ts          konstanta dan normalisasi tanggal
     csv.ts                parsing CSV impor
     peta.ts               pencocokan wilayah, agregasi peta, dan geometri
     mapExport.ts          unduh PNG/CSV/GeoJSON
   pages/
     HomePage.tsx          beranda dan ringkasan publik
+    FeedbackModal.tsx     formulir masukan pengguna di top bar publik
+    FeedbackPage.tsx      kotak masuk data feedback untuk admin
     LoginPage.tsx         login admin
     AdminPage.tsx         impor, input manual, dan tabel data
     ChartsPage.tsx        dashboard olah data

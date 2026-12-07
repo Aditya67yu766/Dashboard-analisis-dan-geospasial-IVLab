@@ -1,4 +1,4 @@
-export type Page = 'home' | 'charts' | 'map' | 'login' | 'admin-home' | 'admin';
+export type Page = 'home' | 'charts' | 'map' | 'login' | 'admin-home' | 'admin' | 'admin-feedback';
 
 export type FlashType = 'success' | 'error' | 'info';
 
@@ -72,6 +72,20 @@ export type ImportRow = {
   record_count: number;
   skipped_province_count: number | null;
   status: string;
+  created_at: string;
+};
+
+export type AudienceType = 'masyarakat_umum' | 'instansi_pemerintah' | 'lainnya';
+
+export type FeedbackInput = {
+  name: string;
+  audience: AudienceType;
+  origin: string;
+  message: string;
+};
+
+export type FeedbackRow = FeedbackInput & {
+  id: string;
   created_at: string;
 };
 

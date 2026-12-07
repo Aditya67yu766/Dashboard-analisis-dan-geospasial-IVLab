@@ -8,6 +8,7 @@ import type { Page } from '../types';
  *   /peta-wilayah     → dashboard peta
  *   /admin            → login / beranda admin (link 2)
  *   /admin/panel      → panel pengelolaan data
+ *   /admin/feedback   → data masukan pengguna
  *
  * `/admin` sengaja dipakai bersama oleh login dan beranda admin: kontennya
  * ditentukan oleh status sesi, bukan oleh URL saja.
@@ -19,16 +20,18 @@ const PATHS: Record<Page, string> = {
   map: '/peta-wilayah',
   login: '/admin',
   'admin-home': '/admin',
-  admin: '/admin/panel'
+  admin: '/admin/panel',
+  'admin-feedback': '/admin/feedback'
 };
 
 export function isAdminArea(page: Page): boolean {
-  return page === 'login' || page === 'admin-home' || page === 'admin';
+  return page === 'login' || page === 'admin-home' || page === 'admin' || page === 'admin-feedback';
 }
 
 export function pageFromLocation(): Page {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === PATHS.admin) return 'admin';
+  if (path === PATHS['admin-feedback']) return 'admin-feedback';
   if (path === PATHS.login) return 'login';
   if (path === PATHS.charts) return 'charts';
   if (path === PATHS.map) return 'map';
@@ -37,7 +40,7 @@ export function pageFromLocation(): Page {
 
 /** Menyesuaikan halaman dengan status login (URL /admin dipakai login dan beranda admin). */
 export function normalizePage(page: Page, signedInAsAdmin: boolean): Page {
-  if (!signedInAsAdmin && (page === 'admin-home' || page === 'admin')) return 'login';
+  if (!signedInAsAdmin && (page === 'admin-home' || page === 'admin' || page === 'admin-feedback')) return 'login';
   if (signedInAsAdmin && page === 'login') return 'admin-home';
   return page;
 }

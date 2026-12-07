@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import './styles/charts.css';
 import { clearDashboardCache, prefetchDashboardData } from './api/dashboardData';
+import { deleteFeedback, fetchFeedback } from './api/feedback';
 import { configured, supabase } from './api/supabase';
 import { parseCsv } from './lib/csv';
 import type { ParsedImport } from './lib/importRecord';
@@ -8,6 +9,8 @@ import { parseSpreadsheet } from './lib/xlsx';
 import { nullable, numberFormat } from './lib/constants';
 import { isAdminArea, normalizePage, pageFromLocation, writeLocation } from './lib/routing';
 import AdminPage from './pages/AdminPage';
+import FeedbackModal from './pages/FeedbackModal';
+import FeedbackPage from './pages/FeedbackPage';
 import HomePage from './pages/HomePage';
 import AdminHomePage from './pages/AdminHomePage';
 import LoginPage from './pages/LoginPage';
@@ -18,6 +21,7 @@ import ReauthModal from './pages/ReauthModal';
 const ChartsPage = lazy(() => import('./pages/ChartsPage'));
 const MapPage = lazy(() => import('./pages/MapPage'));
 import type {
+  FeedbackRow,
   FlashMessage,
   FlashType,
   ImportRow,
@@ -50,6 +54,9 @@ function App() {
   const [recordsLoading, setRecordsLoading] = useState(false);
   const [imports, setImports] = useState<ImportRow[]>([]);
   const [importsLoading, setImportsLoading] = useState(false);
+  const [feedbackItems, setFeedbackItems] = useState<FeedbackRow[]>([]);
+  const [feedbackLoading, setFeedbackLoading] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [reauth, setReauth] = useState<ReauthState | null>(null);
   const [flash, setFlash] = useState<FlashMessage | null>(null);
   const [busy, setBusy] = useState(false);
@@ -99,8 +106,9 @@ function App() {
         }
       }
       if (cancelled) return;
-      if (pageFromLocation() === 'admin' && !adminReady) {
-        // Akses langsung ke /admin/panel tanpa sesi diarahkan ke halaman login.
+      const initialPage = pageFromLocation();
+      if ((initialPage === 'admin' || initialPage === 'admin-feedback') && !adminReady) {
+        // Akses langsung ke panel tanpa sesi diarahkan ke halaman login.
         writeLocation('login', true);
         setPage('login');
       }
@@ -169,6 +177,35 @@ function App() {
     setImports((data ?? []) as ImportRow[]);
   }
 
+  async function loadAdminFeedback() {
+    if (!supabase) return;
+    setFeedbackLoading(true);
+    try {
+      setFeedbackItems(await fetchFeedback());
+    } catch (error) {
+      setFeedbackItems([]);
+      setFlash({ text: `Data feedback gagal dimuat: ${errorMessage(error)}`, type: 'error' });
+    } finally {
+      setFeedbackLoading(false);
+    }
+  }
+
+  async function handleDeleteFeedback(id: string) {
+    if (!supabase || !isAdmin || busy) return;
+    if (!window.confirm('Hapus masukan ini? Tindakan ini tidak dapat dibatalkan.')) return;
+    setBusy(true);
+    setFlash({ text: 'Menghapus masukan…', type: 'info' });
+    try {
+      await deleteFeedback(id);
+      setFeedbackItems((current) => current.filter((item) => item.id !== id));
+      setFlash({ text: 'Masukan berhasil dihapus.', type: 'success' });
+    } catch (error) {
+      setFlash({ text: `Masukan gagal dihapus: ${errorMessage(error)}`, type: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function refreshAfterChange() {
     clearDashboardCache();
     await Promise.all([loadSummary(), loadAdminRecords(), loadAdminImports()]);
@@ -190,7 +227,7 @@ function App() {
     setPage('admin-home');
     writeLocation('admin-home', true);
     setFlash({ text: 'Berhasil masuk.', type: 'success' });
-    await Promise.all([loadAdminRecords(), loadAdminImports()]);
+    await Promise.all([loadAdminRecords(), loadAdminImports(), loadAdminFeedback()]);
   }
 
   async function handleSignIn(event: FormEvent<HTMLFormElement>) {
@@ -238,6 +275,7 @@ function App() {
     setReauth(null);
     setRecords([]);
     setImports([]);
+    setFeedbackItems([]);
     setPage('login');
     writeLocation('login', true);
     setFlash(null);
@@ -577,6 +615,7 @@ function App() {
       void loadAdminRecords();
       void loadAdminImports();
     }
+    if (target === 'admin-feedback') void loadAdminFeedback();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -619,6 +658,10 @@ function App() {
               <button className={page === 'admin' ? 'active' : ''} onClick={() => navigate('admin')}>
                 Pengelolaan data
               </button>
+              <button className={page === 'admin-feedback' ? 'active' : ''} onClick={() => navigate('admin-feedback')}>
+                Data feedback
+                {feedbackItems.length ? <span className="nav-count">{feedbackItems.length > 99 ? '99+' : feedbackItems.length}</span> : null}
+              </button>
             </nav>
           ) : null
         ) : (
@@ -634,6 +677,12 @@ function App() {
                 {label}
               </button>
             ))}
+            <button className={`nav-feedback${feedbackOpen ? ' active' : ''}`} onClick={() => setFeedbackOpen(true)} aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 9.8 9.8 0 0 1-3.3-.6L3 21l1.7-4.3A8.3 8.3 0 0 1 3.6 11 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z" />
+              </svg>
+              Feedback
+            </button>
           </nav>
         )}
 
@@ -661,6 +710,7 @@ function App() {
           flash={flashText}
           flashType={flashType}
           onPage={(target) => navigate(target)}
+          onFeedback={() => setFeedbackOpen(true)}
           onPrefetch={() => prefetchDashboard()}
         />
       ) : null}
@@ -675,6 +725,8 @@ function App() {
           onPage={(target) => navigate(target)}
           onLogout={() => void handleSignOut()}
           onManage={() => navigate('admin')}
+          onFeedback={() => navigate('admin-feedback')}
+          feedbackCount={feedbackItems.length}
         />
       ) : null}
 
@@ -702,6 +754,21 @@ function App() {
         ) : loginPanel
       ) : null}
 
+      {page === 'admin-feedback' ? (
+        isAdmin ? (
+          <FeedbackPage
+            items={feedbackItems}
+            loading={feedbackLoading}
+            flash={flashText}
+            flashType={flashType}
+            busy={busy}
+            onRefresh={() => void loadAdminFeedback()}
+            onDelete={(id) => void handleDeleteFeedback(id)}
+            onBack={() => navigate('admin-home')}
+          />
+        ) : loginPanel
+      ) : null}
+
       {page === 'charts' ? (
         <Suspense fallback={null}><ChartsPage theme={theme} /></Suspense>
       ) : null}
@@ -713,6 +780,12 @@ function App() {
         <span>Pantau Penyakit · Balai Veteriner Lampung</span>
         <span>Data IV Lab · {new Date().getFullYear()}</span>
       </footer>
+
+      <FeedbackModal
+        open={feedbackOpen}
+        configured={configured}
+        onClose={() => setFeedbackOpen(false)}
+      />
 
       <ReauthModal
         reauth={reauth}

@@ -1,0 +1,628 @@
+/* ============================================================
+   Data feedback (admin) — kartu berwarna & tampilan ringkas
+   Semua aturan di-scope .feedback-admin agar halaman lain aman.
+   ============================================================ */
+
+.feedback-admin {
+  --fb-radius: 16px;
+}
+
+/* ---------- Judul halaman ---------- */
+.feedback-admin .fb-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.feedback-admin .fb-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.feedback-admin .fb-intro h1 {
+  margin: 12px 0 6px;
+  font-size: clamp(30px, 3.6vw, 40px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.045em;
+}
+
+.feedback-admin .fb-intro p {
+  max-width: 560px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.feedback-admin .fb-intro-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Kartu statistik ---------- */
+.feedback-admin .fb-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.feedback-admin .fb-stat {
+  --fb-tone: #4f6b4a;
+  --fb-ink: var(--ink);
+  --fb-muted: var(--muted);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  min-height: 152px;
+  flex-direction: column;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--fb-line, color-mix(in srgb, var(--fb-tone) 18%, transparent));
+  border-radius: var(--fb-radius);
+  background: var(--fb-bg, var(--card));
+  color: var(--fb-ink);
+  box-shadow: 0 1px 2px rgba(20, 30, 20, .04), 0 14px 34px rgba(20, 30, 20, .05);
+  transition: transform .3s cubic-bezier(.22, .68, .3, 1), box-shadow .3s ease;
+}
+
+.feedback-admin .fb-stat::after {
+  content: '';
+  position: absolute;
+  right: -48px;
+  bottom: -60px;
+  z-index: -1;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: var(--fb-glow, color-mix(in srgb, var(--fb-tone) 10%, transparent));
+  pointer-events: none;
+}
+
+.feedback-admin .fb-stat:hover {
+  box-shadow: 0 2px 4px rgba(20, 30, 20, .05), 0 22px 48px rgba(20, 30, 20, .09);
+  transform: translateY(-3px);
+}
+
+.feedback-admin .fb-stat-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--fb-chip-line, color-mix(in srgb, var(--fb-tone) 18%, transparent));
+  border-radius: 11px;
+  background: var(--fb-chip, rgba(255, 255, 255, .6));
+  color: var(--fb-tone);
+}
+
+.feedback-admin .fb-stat-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feedback-admin .fb-stat-label {
+  margin-top: 16px;
+  color: var(--fb-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.feedback-admin .fb-stat strong {
+  margin-top: 2px;
+  color: var(--fb-ink);
+  font-size: clamp(28px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.feedback-admin .fb-stat-note {
+  margin-top: 6px;
+  color: var(--fb-muted);
+  font-size: 10.5px;
+}
+
+/* Warna tiap kartu statistik */
+.feedback-admin .fb-stat[data-tone="total"] {
+  --fb-bg: linear-gradient(155deg, #22392a 0%, #33523c 58%, #1d3123 100%);
+  --fb-ink: #f4f9ef;
+  --fb-muted: rgba(233, 243, 226, .78);
+  --fb-tone: #d9efcc;
+  --fb-line: rgba(255, 255, 255, .16);
+  --fb-chip: rgba(255, 255, 255, .12);
+  --fb-chip-line: rgba(255, 255, 255, .16);
+  --fb-glow: rgba(158, 214, 140, .22);
+  box-shadow: 0 14px 34px rgba(23, 39, 26, .22), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+
+.feedback-admin .fb-stat[data-tone="masyarakat_umum"] {
+  --fb-bg: linear-gradient(155deg, #f9f1de 0%, #f0e1bf 100%);
+  --fb-ink: #3f3317;
+  --fb-muted: #86754c;
+  --fb-tone: #9a7a2e;
+  --fb-line: rgba(154, 122, 46, .2);
+  --fb-chip: rgba(255, 255, 255, .66);
+  --fb-chip-line: rgba(154, 122, 46, .2);
+  --fb-glow: rgba(190, 158, 84, .2);
+}
+
+.feedback-admin .fb-stat[data-tone="instansi_pemerintah"] {
+  --fb-bg: linear-gradient(155deg, #eaf5f1 0%, #d5ebe5 100%);
+  --fb-ink: #1c4a41;
+  --fb-muted: #5c7f78;
+  --fb-tone: #2a7464;
+  --fb-line: rgba(42, 116, 100, .2);
+  --fb-chip: rgba(255, 255, 255, .66);
+  --fb-chip-line: rgba(42, 116, 100, .2);
+  --fb-glow: rgba(64, 148, 130, .2);
+}
+
+.feedback-admin .fb-stat[data-tone="lainnya"] {
+  --fb-bg: linear-gradient(155deg, #f0f0fa 0%, #dfe0f2 100%);
+  --fb-ink: #33335c;
+  --fb-muted: #6d6d93;
+  --fb-tone: #5b5b96;
+  --fb-line: rgba(91, 91, 150, .2);
+  --fb-chip: rgba(255, 255, 255, .66);
+  --fb-chip-line: rgba(91, 91, 150, .2);
+  --fb-glow: rgba(107, 107, 170, .2);
+}
+
+/* ---------- Kepala daftar ---------- */
+.feedback-admin .fb-list-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.feedback-admin .fb-list-head h2 {
+  margin: 0 0 3px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+.feedback-admin .fb-list-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.feedback-admin .fb-count {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Pencarian & filter ---------- */
+.feedback-admin .fb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.feedback-admin .fb-search {
+  position: relative;
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+}
+
+.feedback-admin .fb-search svg {
+  position: absolute;
+  left: 13px;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.feedback-admin .fb-search input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 14px 9px 37px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12.5px;
+  box-shadow: var(--shadow);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.feedback-admin .fb-search input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.feedback-admin .fb-toolbar select {
+  min-width: 210px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12.5px;
+  box-shadow: var(--shadow);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.feedback-admin .fb-toolbar select:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* ---------- Kartu masukan ---------- */
+.feedback-admin .fb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.feedback-admin .fb-card {
+  --fb-tone: #6a7268;
+  --fb-tint: #f2f2ea;
+  --fb-tint-2: #fbfbf6;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 12px 21px;
+  border: 1px solid color-mix(in srgb, var(--fb-tone) 18%, transparent);
+  border-radius: 15px;
+  background: linear-gradient(165deg, var(--fb-tint) 0%, var(--fb-tint-2) 100%);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(20, 30, 20, .03);
+  transition: transform .3s cubic-bezier(.22, .68, .3, 1), box-shadow .3s ease, border-color .3s ease;
+}
+
+.feedback-admin .fb-card::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--fb-tone);
+  opacity: .75;
+}
+
+.feedback-admin .fb-card:hover {
+  border-color: color-mix(in srgb, var(--fb-tone) 34%, transparent);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--fb-tone) 12%, transparent);
+  transform: translateY(-2px);
+}
+
+.feedback-admin .fb-card[data-audience="masyarakat_umum"] {
+  --fb-tone: #8f7333;
+  --fb-tint: #f8f2e3;
+  --fb-tint-2: #fdfaf2;
+}
+
+.feedback-admin .fb-card[data-audience="instansi_pemerintah"] {
+  --fb-tone: #2c6f61;
+  --fb-tint: #ebf5f2;
+  --fb-tint-2: #f7fcf9;
+}
+
+.feedback-admin .fb-card[data-audience="lainnya"] {
+  --fb-tone: #585890;
+  --fb-tint: #f0f0fa;
+  --fb-tint-2: #fafaff;
+}
+
+.feedback-admin .fb-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.feedback-admin .fb-avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--fb-tone) 22%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fb-tone) 12%, #fff);
+  color: var(--fb-tone);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.feedback-admin .fb-card-identity {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding-top: 2px;
+}
+
+.feedback-admin .fb-card-identity strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+
+.feedback-admin .fb-badge {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--fb-tone) 20%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fb-tone) 9%, #fff);
+  color: var(--fb-tone);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.feedback-admin .fb-card-head time {
+  flex: 0 0 auto;
+  padding-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.feedback-admin .fb-card-origin {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.feedback-admin .fb-card-origin svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feedback-admin .fb-card-message {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.feedback-admin .fb-card-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--fb-tone) 18%, transparent);
+}
+
+.feedback-admin .fb-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+
+.feedback-admin .fb-delete svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feedback-admin .fb-delete:hover:not(:disabled) {
+  border-color: rgba(166, 76, 56, .22);
+  background: rgba(166, 76, 56, .08);
+  color: var(--danger);
+}
+
+/* ---------- Kondisi kosong ---------- */
+.feedback-admin .fb-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 46px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---------- Tema gelap ---------- */
+:root[data-theme="dark"] .feedback-admin .fb-stat[data-tone="masyarakat_umum"] {
+  --fb-bg: linear-gradient(155deg, #2d2a20 0%, #24221a 100%);
+  --fb-ink: #f0e8d5;
+  --fb-muted: #b1a385;
+  --fb-tone: #e2c98d;
+  --fb-line: rgba(226, 201, 141, .18);
+  --fb-chip: rgba(255, 255, 255, .06);
+  --fb-chip-line: rgba(226, 201, 141, .18);
+  --fb-glow: rgba(226, 201, 141, .12);
+}
+
+:root[data-theme="dark"] .feedback-admin .fb-stat[data-tone="instansi_pemerintah"] {
+  --fb-bg: linear-gradient(155deg, #1f2e2a 0%, #1a2622 100%);
+  --fb-ink: #e6f5f0;
+  --fb-muted: #93b6ae;
+  --fb-tone: #9ad8c9;
+  --fb-line: rgba(154, 216, 201, .18);
+  --fb-chip: rgba(255, 255, 255, .06);
+  --fb-chip-line: rgba(154, 216, 201, .18);
+  --fb-glow: rgba(154, 216, 201, .12);
+}
+
+:root[data-theme="dark"] .feedback-admin .fb-stat[data-tone="lainnya"] {
+  --fb-bg: linear-gradient(155deg, #262636 0%, #1f1f2b 100%);
+  --fb-ink: #eeecfb;
+  --fb-muted: #a6a3c6;
+  --fb-tone: #c2bff0;
+  --fb-line: rgba(194, 191, 240, .18);
+  --fb-chip: rgba(255, 255, 255, .06);
+  --fb-chip-line: rgba(194, 191, 240, .18);
+  --fb-glow: rgba(194, 191, 240, .12);
+}
+
+:root[data-theme="dark"] .feedback-admin .fb-card[data-audience="masyarakat_umum"] {
+  --fb-tone: #dcc48c;
+  --fb-tint: #2a281f;
+  --fb-tint-2: #23221b;
+}
+
+:root[data-theme="dark"] .feedback-admin .fb-card[data-audience="instansi_pemerintah"] {
+  --fb-tone: #8fd3c4;
+  --fb-tint: #1f2b27;
+  --fb-tint-2: #1a2421;
+}
+
+:root[data-theme="dark"] .feedback-admin .fb-card[data-audience="lainnya"] {
+  --fb-tone: #b4b0e0;
+  --fb-tint: #26262f;
+  --fb-tint-2: #1f1f26;
+}
+
+:root[data-theme="dark"] .feedback-admin .fb-avatar,
+:root[data-theme="dark"] .feedback-admin .fb-badge {
+  background: color-mix(in srgb, var(--fb-tone) 14%, #1b211a);
+}
+
+:root[data-theme="dark"] .feedback-admin .fb-card:hover {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .32);
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1000px) {
+  .feedback-admin .fb-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .feedback-admin .fb-intro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .feedback-admin .fb-stats {
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .feedback-admin .fb-stat {
+    min-height: 134px;
+    padding: 15px 15px 13px;
+  }
+
+  .feedback-admin .fb-stat strong {
+    font-size: 26px;
+  }
+
+  .feedback-admin .fb-stat-label {
+    margin-top: 12px;
+    font-size: 9px;
+    letter-spacing: .1em;
+  }
+
+  .feedback-admin .fb-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .feedback-admin .fb-search {
+    flex-basis: 100%;
+  }
+
+  .feedback-admin .fb-toolbar select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .feedback-admin .fb-card-head {
+    flex-wrap: wrap;
+  }
+
+  .feedback-admin .fb-card-head time {
+    width: 100%;
+    padding-left: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-admin .fb-stat,
+  .feedback-admin .fb-card,
+  .feedback-admin .fb-delete,
+  .feedback-admin .fb-search input,
+  .feedback-admin .fb-toolbar select {
+    transition: none;
+  }
+
+  .feedback-admin .fb-stat:hover,
+  .feedback-admin .fb-card:hover {
+    transform: none;
+  }
+}
