@@ -57,7 +57,7 @@
 /* ---------- Kartu statistik ---------- */
 .visits-admin .vs-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -331,8 +331,11 @@
 }
 
 .visits-admin .vs-toolbar {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -371,7 +374,9 @@
 
 .visits-admin .vs-toolbar select {
   min-width: 190px;
+  max-width: 100%;
   min-height: 42px;
+  flex: 0 0 auto;
   padding: 9px 12px;
   border: 1px solid var(--line);
   border-radius: 11px;

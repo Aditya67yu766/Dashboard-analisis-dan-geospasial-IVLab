@@ -14,6 +14,29 @@ type VisitsPageProps = {
   onBack: () => void;
 };
 
+type RangeValue = 'all' | '1d' | '3d' | '7d' | '1m' | '3m' | '6m' | '12m';
+
+const rangeOptions: Array<{ value: RangeValue; label: string }> = [
+  { value: 'all', label: 'Semua waktu' },
+  { value: '1d', label: '1 hari terakhir' },
+  { value: '3d', label: '3 hari terakhir' },
+  { value: '7d', label: '7 hari terakhir' },
+  { value: '1m', label: '1 bulan terakhir' },
+  { value: '3m', label: '3 bulan terakhir' },
+  { value: '6m', label: '6 bulan terakhir' },
+  { value: '12m', label: '12 bulan terakhir' }
+];
+
+const rangeDays: Record<Exclude<RangeValue, 'all'>, number> = {
+  '1d': 1,
+  '3d': 3,
+  '7d': 7,
+  '1m': 30,
+  '3m': 90,
+  '6m': 180,
+  '12m': 365
+};
+
 function formatDateTime(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
@@ -71,16 +94,6 @@ function EyeIcon() {
   );
 }
 
-function UsersIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="9" cy="8.5" r="3.2" />
-      <path d="M3.5 19.2a5.8 5.8 0 0 1 11 0" />
-      <path d="M16 5.8a3 3 0 0 1 0 5.6M17.4 14.4a5 5 0 0 1 3.1 4.2" />
-    </svg>
-  );
-}
-
 function CalendarIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -120,22 +133,20 @@ export default function VisitsPage({
   onBack
 }: VisitsPageProps) {
   const [query, setQuery] = useState('');
-  const [range, setRange] = useState<'all' | 'today' | 'week'>('all');
+  const [range, setRange] = useState<RangeValue>('all');
 
   const days = stats?.by_day ?? [];
   const maxVisits = Math.max(1, ...days.map((day) => day.visits));
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase();
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    const todayStart = startOfToday.getTime();
-    const weekStart = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const cutoff = range === 'all'
+      ? null
+      : Date.now() - rangeDays[range] * 24 * 60 * 60 * 1000;
 
     return visits.filter((visit) => {
       const time = new Date(visit.visited_at).getTime();
-      if (range === 'today' && !(time >= todayStart)) return false;
-      if (range === 'week' && !(time >= weekStart)) return false;
+      if (cutoff != null && !(time >= cutoff)) return false;
       if (!keyword) return true;
       return [
         visit.path,
@@ -171,12 +182,6 @@ export default function VisitsPage({
           <span className="vs-stat-label">Total kunjungan</span>
           <strong>{numberFormat.format(stats?.total_visits ?? 0)}</strong>
           <span className="vs-stat-note">Sejak pencatatan dimulai</span>
-        </article>
-        <article className="vs-stat" data-tone="unique">
-          <span className="vs-stat-icon" aria-hidden="true"><UsersIcon /></span>
-          <span className="vs-stat-label">Pengunjung unik</span>
-          <strong>{numberFormat.format(stats?.unique_visitors ?? 0)}</strong>
-          <span className="vs-stat-note">Berdasarkan ID anonim peramban</span>
         </article>
         <article className="vs-stat" data-tone="today">
           <span className="vs-stat-icon" aria-hidden="true"><CalendarIcon /></span>
@@ -226,7 +231,7 @@ export default function VisitsPage({
         <div className="vs-list-head">
           <div>
             <h2>Kunjungan terbaru</h2>
-            <p>Menampilkan hingga 500 kunjungan terakhir.</p>
+            <p>Menampilkan hingga 2.000 kunjungan terakhir.</p>
           </div>
           <span className="vs-count">
             {numberFormat.format(filtered.length)} dari {numberFormat.format(visits.length)}
@@ -246,12 +251,12 @@ export default function VisitsPage({
           </label>
           <select
             value={range}
-            onChange={(event) => setRange(event.target.value as 'all' | 'today' | 'week')}
+            onChange={(event) => setRange(event.target.value as RangeValue)}
             aria-label="Filter waktu kunjungan"
           >
-            <option value="all">Semua waktu</option>
-            <option value="today">Hari ini</option>
-            <option value="week">7 hari terakhir</option>
+            {rangeOptions.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
           </select>
         </div>
 

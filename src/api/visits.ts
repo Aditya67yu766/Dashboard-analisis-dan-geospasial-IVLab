@@ -88,7 +88,7 @@ export async function fetchVisitStats(): Promise<VisitStats> {
   return data as VisitStats;
 }
 
-export async function fetchVisits(limit = 500): Promise<VisitRow[]> {
+export async function fetchVisits(limit = 2000): Promise<VisitRow[]> {
   if (!supabase) throw new Error('Supabase belum dikonfigurasi.');
   const { data, error } = await supabase
     .from('iv_lab_visits')

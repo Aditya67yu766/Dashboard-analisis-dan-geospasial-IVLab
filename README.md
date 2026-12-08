@@ -74,7 +74,7 @@ Jika database Supabase sudah dibuat sebelumnya, jalankan ulang [`supabase/schema
 Beranda publik mencatat kunjungan secara otomatis: satu kunjungan per sesi peramban, tanpa formulir dan tanpa data pribadi. Setiap peramban memperoleh ID anonim di `localStorage` untuk menghitung pengunjung unik, sedangkan `sessionStorage` mencegah kunjungan yang sama terhitung berulang saat halaman dimuat ulang.
 
 - Angka **total kunjungan** tampil di beranda publik.
-- Admin melihat statistik lengkap di menu **Data kunjungan** pada beranda admin (`/admin/kunjungan`): total kunjungan, pengunjung unik, kunjungan hari ini, 7 hari terakhir, tren 14 hari, serta rincian waktu, halaman, sumber, dan perangkat.
+- Admin melihat statistik lengkap di menu **Data kunjungan** pada beranda admin (`/admin/kunjungan`): total kunjungan, kunjungan hari ini, 7 hari terakhir, tren 14 hari, serta rincian waktu, halaman, sumber, dan perangkat.
 - Kunjungan disimpan di tabel `public.iv_lab_visits`. Pengunjung anonim hanya memiliki izin `insert`; data rincian hanya dapat dibaca admin yang terdaftar di `iv_lab_admins`. Statistik agregat dibaca lewat fungsi `public_iv_lab_visit_stats()`.
 - Hari pada statistik dihitung dengan zona waktu `Asia/Jakarta`.
 
