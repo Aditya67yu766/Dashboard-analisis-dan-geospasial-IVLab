@@ -390,6 +390,11 @@
   --tint: #fbf2df;
 }
 
+.admin-home .ah-action[data-tone="violet"] {
+  --tone: #5b5b96;
+  --tint: #efeffa;
+}
+
 .admin-home .ah-action-icon {
   display: grid;
   width: 44px;
@@ -550,6 +555,11 @@
 :root[data-theme="dark"] .admin-home .ah-action[data-tone="amber"] {
   --tone: #e2c98d;
   --tint: #2a271f;
+}
+
+:root[data-theme="dark"] .admin-home .ah-action[data-tone="violet"] {
+  --tone: #c2bff0;
+  --tint: #25253a;
 }
 
 :root[data-theme="dark"] .admin-home .ah-action-icon,

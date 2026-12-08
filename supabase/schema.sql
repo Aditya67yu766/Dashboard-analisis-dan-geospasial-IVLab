@@ -525,3 +525,109 @@ create policy "Admins can delete feedback"
       where iv_lab_admins.user_id = (select auth.uid())
     )
   );
+
+-- ---------- Kunjungan web publik ----------
+-- Beranda publik mencatat satu kunjungan per sesi peramban. Statistik agregat
+-- ditampilkan di beranda, sedangkan rincian kunjungan hanya dapat dibaca admin.
+create table if not exists public.iv_lab_visits (
+  id uuid primary key default gen_random_uuid(),
+  visitor_id text not null,
+  path text not null default '/',
+  referrer text,
+  user_agent text,
+  visited_at timestamptz not null default now(),
+  constraint iv_lab_visits_visitor_len check (char_length(visitor_id) between 8 and 64),
+  constraint iv_lab_visits_path_len check (char_length(path) between 1 and 200)
+);
+
+create index if not exists iv_lab_visits_visited_at_idx
+  on public.iv_lab_visits (visited_at desc);
+create index if not exists iv_lab_visits_visitor_id_idx
+  on public.iv_lab_visits (visitor_id);
+
+alter table public.iv_lab_visits enable row level security;
+
+revoke all on public.iv_lab_visits from anon, authenticated;
+grant insert on public.iv_lab_visits to anon, authenticated;
+grant select on public.iv_lab_visits to authenticated;
+
+drop policy if exists "Anyone can record a web visit" on public.iv_lab_visits;
+create policy "Anyone can record a web visit"
+  on public.iv_lab_visits for insert to anon, authenticated
+  with check (
+    char_length(visitor_id) between 8 and 64
+    and char_length(path) between 1 and 200
+  );
+
+drop policy if exists "Admins can read web visits" on public.iv_lab_visits;
+create policy "Admins can read web visits"
+  on public.iv_lab_visits for select to authenticated
+  using (
+    exists (
+      select 1 from public.iv_lab_admins
+      where iv_lab_admins.user_id = (select auth.uid())
+    )
+  );
+
+-- Statistik kunjungan publik (hanya angka agregat, tanpa data pribadi).
+-- Hari dihitung memakai zona waktu Asia/Jakarta agar cocok dengan pengunjung.
+create or replace function public.public_iv_lab_visit_stats()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with jkt as (
+    select (now() at time zone 'Asia/Jakarta')::date as today
+  ),
+  agg as (
+    select
+      count(*)::int as total_visits,
+      count(distinct visitor_id)::int as unique_visitors,
+      count(*) filter (
+        where (visited_at at time zone 'Asia/Jakarta')::date = jkt.today
+      )::int as today_visits,
+      count(distinct visitor_id) filter (
+        where (visited_at at time zone 'Asia/Jakarta')::date = jkt.today
+      )::int as today_visitors,
+      count(*) filter (
+        where visited_at >= (jkt.today - 6)::timestamp at time zone 'Asia/Jakarta'
+      )::int as week_visits,
+      max(visited_at) as last_visit_at
+    from public.iv_lab_visits, jkt
+  ),
+  days as (
+    select generate_series(jkt.today - 13, jkt.today, interval '1 day')::date as day
+    from jkt
+  ),
+  daily as (
+    select
+      (visited_at at time zone 'Asia/Jakarta')::date as day,
+      count(*)::int as visits,
+      count(distinct visitor_id)::int as visitors
+    from public.iv_lab_visits
+    group by 1
+  )
+  select jsonb_build_object(
+    'total_visits', agg.total_visits,
+    'unique_visitors', agg.unique_visitors,
+    'today_visits', agg.today_visits,
+    'today_visitors', agg.today_visitors,
+    'week_visits', agg.week_visits,
+    'last_visit_at', agg.last_visit_at,
+    'by_day', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'date', to_char(days.day, 'YYYY-MM-DD'),
+        'visits', coalesce(daily.visits, 0),
+        'visitors', coalesce(daily.visitors, 0)
+      ) order by days.day)
+      from days
+      left join daily using (day)
+    ), '[]'::jsonb)
+  )
+  from agg;
+$$;
+
+revoke all on function public.public_iv_lab_visit_stats() from public;
+grant execute on function public.public_iv_lab_visit_stats() to anon, authenticated;

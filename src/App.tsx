@@ -3,6 +3,7 @@ import './styles/charts.css';
 import { clearDashboardCache, prefetchDashboardData } from './api/dashboardData';
 import { deleteFeedback, fetchFeedback } from './api/feedback';
 import { configured, supabase } from './api/supabase';
+import { fetchVisitStats, fetchVisits, recordVisit } from './api/visits';
 import { parseCsv } from './lib/csv';
 import type { ParsedImport } from './lib/importRecord';
 import { parseSpreadsheet } from './lib/xlsx';
@@ -15,6 +16,7 @@ import HomePage from './pages/HomePage';
 import AdminHomePage from './pages/AdminHomePage';
 import LoginPage from './pages/LoginPage';
 import ReauthModal from './pages/ReauthModal';
+import VisitsPage from './pages/VisitsPage';
 
 // Halaman dashboard publik dipisah dari bundle utama agar beranda lebih ringan.
 // AdminPage sengaja tetap di bundle utama: alur input admin tidak berubah.
@@ -30,7 +32,9 @@ import type {
   RecordRow,
   SensitiveAction,
   Session,
-  Summary
+  Summary,
+  VisitRow,
+  VisitStats
 } from './types';
 
 function errorMessage(error: unknown): string {
@@ -56,6 +60,10 @@ function App() {
   const [importsLoading, setImportsLoading] = useState(false);
   const [feedbackItems, setFeedbackItems] = useState<FeedbackRow[]>([]);
   const [feedbackLoading, setFeedbackLoading] = useState(false);
+  const [visitStats, setVisitStats] = useState<VisitStats | null>(null);
+  const [visitError, setVisitError] = useState('');
+  const [visits, setVisits] = useState<VisitRow[]>([]);
+  const [visitsLoading, setVisitsLoading] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [reauth, setReauth] = useState<ReauthState | null>(null);
   const [flash, setFlash] = useState<FlashMessage | null>(null);
@@ -107,12 +115,12 @@ function App() {
       }
       if (cancelled) return;
       const initialPage = pageFromLocation();
-      if ((initialPage === 'admin' || initialPage === 'admin-feedback') && !adminReady) {
+      if ((initialPage === 'admin' || initialPage === 'admin-feedback' || initialPage === 'admin-visits') && !adminReady) {
         // Akses langsung ke panel tanpa sesi diarahkan ke halaman login.
         writeLocation('login', true);
         setPage('login');
       }
-      await loadSummary();
+      await Promise.all([loadSummary(), loadVisitStats()]);
     }
 
     void initialize();
@@ -120,6 +128,20 @@ function App() {
     // The initial session check intentionally runs once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Catat satu kunjungan beranda per sesi peramban, lalu segarkan statistik.
+  useEffect(() => {
+    if (page !== 'home' || !supabase) return;
+    let cancelled = false;
+    void recordVisit('/')
+      .catch(() => undefined)
+      .then(() => {
+        if (!cancelled) void loadVisitStats();
+      });
+    return () => { cancelled = true; };
+    // Cukup dipicu saat halaman berubah; fungsi load bersifat stabil.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -187,6 +209,31 @@ function App() {
       setFlash({ text: `Data feedback gagal dimuat: ${errorMessage(error)}`, type: 'error' });
     } finally {
       setFeedbackLoading(false);
+    }
+  }
+
+  async function loadVisitStats() {
+    if (!supabase) return;
+    try {
+      setVisitStats(await fetchVisitStats());
+      setVisitError('');
+    } catch (error) {
+      setVisitError(`Statistik kunjungan belum dapat dimuat: ${errorMessage(error)}`);
+    }
+  }
+
+  async function loadAdminVisits() {
+    if (!supabase) return;
+    setVisitsLoading(true);
+    try {
+      const rows = await fetchVisits();
+      setVisits(rows);
+      await loadVisitStats();
+    } catch (error) {
+      setVisits([]);
+      setFlash({ text: `Data kunjungan gagal dimuat: ${errorMessage(error)}`, type: 'error' });
+    } finally {
+      setVisitsLoading(false);
     }
   }
 
@@ -616,6 +663,7 @@ function App() {
       void loadAdminImports();
     }
     if (target === 'admin-feedback') void loadAdminFeedback();
+    if (target === 'admin-visits') void loadAdminVisits();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -661,6 +709,9 @@ function App() {
               <button className={page === 'admin-feedback' ? 'active' : ''} onClick={() => navigate('admin-feedback')}>
                 Data feedback
                 {feedbackItems.length ? <span className="nav-count">{feedbackItems.length > 99 ? '99+' : feedbackItems.length}</span> : null}
+              </button>
+              <button className={page === 'admin-visits' ? 'active' : ''} onClick={() => navigate('admin-visits')}>
+                Data kunjungan
               </button>
             </nav>
           ) : null
@@ -712,6 +763,7 @@ function App() {
           onPage={(target) => navigate(target)}
           onFeedback={() => setFeedbackOpen(true)}
           onPrefetch={() => prefetchDashboard()}
+          visitStats={visitStats}
         />
       ) : null}
 
@@ -727,6 +779,9 @@ function App() {
           onManage={() => navigate('admin')}
           onFeedback={() => navigate('admin-feedback')}
           feedbackCount={feedbackItems.length}
+          onVisits={() => navigate('admin-visits')}
+          visitToday={visitStats?.today_visits ?? 0}
+          visitTotal={visitStats?.total_visits ?? 0}
         />
       ) : null}
 
@@ -750,6 +805,21 @@ function App() {
             onRefreshRecords={() => void loadAdminRecords()}
             onRefreshImports={() => void loadAdminImports()}
             onDeleteAll={requestDeleteAll}
+          />
+        ) : loginPanel
+      ) : null}
+
+      {page === 'admin-visits' ? (
+        isAdmin ? (
+          <VisitsPage
+            stats={visitStats}
+            visits={visits}
+            loading={visitsLoading}
+            error={visitError}
+            flash={flashText}
+            flashType={flashType}
+            onRefresh={() => void loadAdminVisits()}
+            onBack={() => navigate('admin-home')}
           />
         ) : loginPanel
       ) : null}

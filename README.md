@@ -43,8 +43,9 @@ Rute lengkapnya:
 - `/admin` — login admin (atau beranda admin bila sesi masih aktif)
 - `/admin/panel` — panel impor, input manual, dan kelola data
 - `/admin/feedback` — data masukan dan saran dari pengguna
+- `/admin/kunjungan` — statistik dan rincian kunjungan beranda publik
 
-Tautan publik tidak menampilkan tombol **Login admin** maupun tombol admin lainnya. Tautan admin `/admin` langsung membuka form login; setelah berhasil login, admin diarahkan ke **beranda admin**, lalu dari situ membuka menu **Pengelolaan data** (`/admin/panel`) atau **Data feedback** (`/admin/feedback`).
+Tautan publik tidak menampilkan tombol **Login admin** maupun tombol admin lainnya. Tautan admin `/admin` langsung membuka form login; setelah berhasil login, admin diarahkan ke **beranda admin**, lalu dari situ membuka menu **Pengelolaan data** (`/admin/panel`), **Data feedback** (`/admin/feedback`), atau **Data kunjungan** (`/admin/kunjungan`).
 
 File [`vercel.json`](./vercel.json) meneruskan rute-rute tersebut ke `index.html`, jadi membuka atau me-refresh URL `/admin` langsung tetap berhasil di Vercel (Vite dev server melakukan hal yang sama saat lokal). Jika ingin memakai dua domain, misalnya `nama.vercel.app` dan `admin.nama.vercel.app`, arahkan keduanya ke deployment yang sama lalu bedakan berdasarkan hostname di `src/lib/routing.ts`.
 
@@ -67,6 +68,17 @@ Menu **Feedback** di top bar beranda publik membuka formulir berisi nama, asal p
 Masukan disimpan di tabel `public.iv_lab_feedback`. Pengunjung hanya memiliki izin `insert`; admin yang terdaftar di `iv_lab_admins` dapat membaca dan menghapusnya melalui menu **Data feedback** di beranda admin (`/admin/feedback`), lengkap dengan statistik per asal pengguna, pencarian, dan filter.
 
 Jika database Supabase sudah dibuat sebelumnya, jalankan ulang [`supabase/schema.sql`](./supabase/schema.sql) di SQL Editor agar tabel dan kebijakan RLS feedback ditambahkan.
+
+## Kunjungan web
+
+Beranda publik mencatat kunjungan secara otomatis: satu kunjungan per sesi peramban, tanpa formulir dan tanpa data pribadi. Setiap peramban memperoleh ID anonim di `localStorage` untuk menghitung pengunjung unik, sedangkan `sessionStorage` mencegah kunjungan yang sama terhitung berulang saat halaman dimuat ulang.
+
+- Angka **total kunjungan** tampil di beranda publik.
+- Admin melihat statistik lengkap di menu **Data kunjungan** pada beranda admin (`/admin/kunjungan`): total kunjungan, pengunjung unik, kunjungan hari ini, 7 hari terakhir, tren 14 hari, serta rincian waktu, halaman, sumber, dan perangkat.
+- Kunjungan disimpan di tabel `public.iv_lab_visits`. Pengunjung anonim hanya memiliki izin `insert`; data rincian hanya dapat dibaca admin yang terdaftar di `iv_lab_admins`. Statistik agregat dibaca lewat fungsi `public_iv_lab_visit_stats()`.
+- Hari pada statistik dihitung dengan zona waktu `Asia/Jakarta`.
+
+Jika database Supabase sudah dibuat sebelumnya, jalankan ulang [`supabase/schema.sql`](./supabase/schema.sql) di SQL Editor agar tabel `iv_lab_visits`, kebijakan RLS, dan fungsi statistik kunjungan ditambahkan.
 
 ## Format impor CSV / Excel
 
@@ -122,6 +134,7 @@ src/
   App.tsx                 tema, autentikasi, dan aksi admin
   api/supabase.ts         klien Supabase
   api/feedback.ts         kirim, baca, dan hapus masukan pengguna
+  api/visits.ts           catat kunjungan serta baca statistik dan rinciannya
   api/dashboardData.ts    cache hasil agregasi dashboard bersama
   data/peta.json          geometri dan batas wilayah
   lib/
@@ -135,6 +148,7 @@ src/
     HomePage.tsx          beranda dan ringkasan publik
     FeedbackModal.tsx     formulir masukan pengguna di top bar publik
     FeedbackPage.tsx      kotak masuk data feedback untuk admin
+    VisitsPage.tsx        statistik dan rincian kunjungan web untuk admin
     LoginPage.tsx         login admin
     AdminPage.tsx         impor, input manual, dan tabel data
     ChartsPage.tsx        dashboard olah data

@@ -14,6 +14,9 @@ type AdminHomePageProps = {
   onManage: () => void;
   onFeedback: () => void;
   feedbackCount: number;
+  onVisits: () => void;
+  visitToday: number;
+  visitTotal: number;
 };
 
 function adminNotice({ configured, summaryError }: { configured: boolean; summaryError: string }) {
@@ -116,6 +119,15 @@ function MapIcon() {
   );
 }
 
+function VisitIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3.1" />
+    </svg>
+  );
+}
+
 function MessageIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -153,7 +165,7 @@ function StatCard({ tone, icon, label, value, note }: {
 }
 
 function ActionCard({ tone, icon, title, description, badge, onClick }: {
-  tone: 'green' | 'blue' | 'teal' | 'amber';
+  tone: 'green' | 'blue' | 'teal' | 'amber' | 'violet';
   icon: ReactNode;
   title: string;
   description: string;
@@ -186,6 +198,9 @@ export default function AdminHomePage({
   onManage,
   onFeedback,
   feedbackCount,
+  onVisits,
+  visitToday,
+  visitTotal,
 }: AdminHomePageProps) {
   const total = summary?.total ?? 0;
   const positive = summary?.positive ?? 0;
@@ -308,6 +323,14 @@ export default function AdminHomePage({
             description="Masukan dan saran yang dikirim pengguna lewat formulir di beranda publik."
             badge={`${numberFormat.format(feedbackCount)} masukan`}
             onClick={onFeedback}
+          />
+          <ActionCard
+            tone="violet"
+            icon={<VisitIcon />}
+            title="Data Kunjungan Web"
+            description={`Statistik dan rincian kunjungan beranda publik. Total ${numberFormat.format(visitTotal)} kunjungan tercatat.`}
+            badge={`${numberFormat.format(visitToday)} hari ini`}
+            onClick={onVisits}
           />
         </div>
       </section>

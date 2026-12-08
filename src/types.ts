@@ -1,4 +1,4 @@
-export type Page = 'home' | 'charts' | 'map' | 'login' | 'admin-home' | 'admin' | 'admin-feedback';
+export type Page = 'home' | 'charts' | 'map' | 'login' | 'admin-home' | 'admin' | 'admin-feedback' | 'admin-visits';
 
 export type FlashType = 'success' | 'error' | 'info';
 
@@ -87,6 +87,31 @@ export type FeedbackInput = {
 export type FeedbackRow = FeedbackInput & {
   id: string;
   created_at: string;
+};
+
+export type VisitDay = {
+  date: string;
+  visits: number;
+  visitors: number;
+};
+
+export type VisitStats = {
+  total_visits: number;
+  unique_visitors: number;
+  today_visits: number;
+  today_visitors: number;
+  week_visits: number;
+  last_visit_at: string | null;
+  by_day: VisitDay[];
+};
+
+export type VisitRow = {
+  id: string;
+  visitor_id: string;
+  path: string;
+  referrer: string | null;
+  user_agent: string | null;
+  visited_at: string;
 };
 
 export type SensitiveAction =

@@ -1,7 +1,7 @@
 import { type MouseEvent, type ReactNode, useLayoutEffect, useRef } from 'react';
 import '../styles/home.css';
 import { numberFormat } from '../lib/constants';
-import type { Summary } from '../types';
+import type { Summary, VisitStats } from '../types';
 
 type HomePageProps = {
   summary: Summary | null;
@@ -13,6 +13,7 @@ type HomePageProps = {
   onPage: (page: 'charts' | 'map') => void;
   onFeedback: () => void;
   onPrefetch?: () => void;
+  visitStats?: VisitStats | null;
 };
 
 function connectionNotice({ configured, summaryError }: Pick<HomePageProps, 'configured' | 'summaryError'>) {
@@ -45,6 +46,15 @@ function CheckIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
       <path d="M3.5 8.5l3 3 6-7" />
+    </svg>
+  );
+}
+
+function VisitIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3.1" />
     </svg>
   );
 }
@@ -159,7 +169,7 @@ const feedbackIcon = (
   </svg>
 );
 
-export default function HomePage({ summary, summaryError, configured, isAdmin, flash, flashType, onPage, onFeedback, onPrefetch }: HomePageProps) {
+export default function HomePage({ summary, summaryError, configured, isAdmin, flash, flashType, onPage, onFeedback, onPrefetch, visitStats }: HomePageProps) {
   const year = new Date().getFullYear();
   const rootRef = useRef<HTMLElement | null>(null);
 
@@ -238,6 +248,10 @@ export default function HomePage({ summary, summaryError, configured, isAdmin, f
               <span><CheckIcon />Data agregat</span>
               <span><CheckIcon />Diperbarui otomatis</span>
               <span><CheckIcon />Akses publik</span>
+              <span className="hero-visit-count">
+                <VisitIcon />
+                {visitStats ? `${numberFormat.format(visitStats.total_visits)} kunjungan` : 'Kunjungan tercatat'}
+              </span>
             </div>
           </div>
 
